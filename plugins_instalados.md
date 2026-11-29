@@ -318,3 +318,16 @@
 - ":DBUI / BDUIToggle": Abre o cierra el panel lateral de la base de datos.
 - ":DBUIAddConnection": Abre un prompt para que se agrege una nueva base de datos pegando su URL de conexion.
 - ":DBUIFindBuffer": Vincula el archivo de texto SQL en el que estoy trabajando con una base de datos especifica.
+
+
+## render-markdown.nvim + glow + chafa
+***Funcion: *** Sistema doble para archivos Markdown (.md):
+1. Ventana flotante de vista previa (`glow` + `chafa`) que formatea el documento completo e incrusta imagenes locales o remotas renderizadas en la terminal.
+2. Renderizado en vivo dentro del buffer de edicion (`render-markdown.nvim`).
+
+***Comandos: ***
+- <leader>Mv: Abre/cierra la ventana flotante de vista previa del archivo actual con `glow` + `chafa` (incluyendo imagenes). Se cierra con `q` o `Esc`.
+- <leader>Mg: Abre el explorador interactivo de archivos Markdown del proyecto con `glow -t`.
+- <leader>Mr: Activa o desactiva el renderizado de `render-markdown.nvim` dentro del buffer de edicion.
+
+

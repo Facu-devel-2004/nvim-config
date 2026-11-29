@@ -23,15 +23,8 @@ require("lazy").setup({
   spec = {
     -- Agrega LazyVim e importa sus plugins predeterminados
     { "LazyVim/LazyVim", import = "lazyvim.plugins" },
-    -- Importa/sobrescribe con tus propios plugins
-    -- Plugins recomendados, typescript, json, copilot
-    { import = "lazyvim.plugins.extras.linting.eslint" },
-    { import = "lazyvim.plugins.extras.formatting.prettier" },
-    { import = "lazyvim.plugins.extras.lang.typescript" },
-    { import = "lazyvim.plugins.extras.lang.json" },
-    { import = "lazyvim.plugins.extras.lang.tailwind" },
-    { import = "lazyvim.plugins.extras.util.mini-hipatterns" },
-    -- Importa todos los plugins definidos en la carpeta lua/plugins/
+    -- Todos los LazyVim Extras se gestionan de forma centralizada en lazyvim.json (:LazyExtras)
+    -- Importa todos los plugins definidos en lua/plugins/
     { import = "plugins" },
   },
   defaults = {

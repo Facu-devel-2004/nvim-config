@@ -1,141 +1,90 @@
--- Los atajos de teclado (Keymaps) se cargan automáticamente en el evento VeryLazy
--- Atajos de teclado por defecto que siempre se configuran: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
--- Agrega cualquier atajo de teclado adicional aquí
+-- Los atajos de teclado (Keymaps) se cargan automáticamente en el evento VeryLazy.
+-- Atajos por defecto de LazyVim: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
+-- La lógica de ventanas flotantes, terminales y ejecutores vive desacoplada en lua/util/.
+
+local terminal = require("util.terminal")
+local markdown_preview = require("util.markdown_preview")
+local runner = require("util.runner")
 
 -- ==========================================
--- ATAJOS PARA ABRIR OLLAMA EN LA TERMINAL
+-- TERMINAL DE NEOVIM
 -- ==========================================
--- Estos atajos abren una división vertical, inician el servidor de Ollama en 
--- segundo plano (por si no estaba corriendo) y luego ejecutan el modelo local.
-
-vim.keymap.set("n", "<leader>o1", function()
-  -- 1. Abre una nueva ventana dividida verticalmente
-  vim.cmd("vsplit")
-  -- 2. Ejecuta bash: arranca 'ollama serve' oculto y espera 2 segundos, luego corre tu modelo
-  vim.cmd("term bash -c 'ollama serve &> /dev/null & sleep 2; ollama run qwen3.5:4b'")
-  -- 3. Entra automáticamente en modo 'Insertar' para que puedas escribir de inmediato
-  vim.cmd("startinsert")
-end, { desc = "Abrir Ollama (qwen3.5:4b)" })
-
-vim.keymap.set("n", "<leader>o2", function()
-  -- 1. Abre una nueva ventana dividida verticalmente
-  vim.cmd("vsplit")
-  -- 2. Ejecuta bash: arranca 'ollama serve' oculto y espera 2 segundos, luego corre tu modelo
-  vim.cmd("term bash -c 'ollama serve &> /dev/null & sleep 2; ollama run qwen3.5:9b'")
-  -- 3. Entra automáticamente en modo 'Insertar' para que puedas escribir de inmediato
-  vim.cmd("startinsert")
-end, { desc = "Abrir Ollama (qwen3.5:9b)" })
-
--- ==========================================
--- ATAJO PARA ABRIR ANTIGRAVITY (GEMINI)
--- ==========================================
--- Abre una terminal vertical con el asistente Antigravity CLI (agy)
-vim.keymap.set("n", "<leader>ag", function()
-  vim.cmd("vsplit")
-  vim.cmd("term ~/.local/bin/agy")
-  vim.cmd("startinsert")
-end, { desc = "Abrir Antigravity (Gemini)" })
-
--- Continuar el chat anterior de Antigravity CLI (agy -c)
-vim.keymap.set("n", "<leader>aG", function()
-  vim.cmd("vsplit")
-  vim.cmd("term ~/.local/bin/agy -c")
-  vim.cmd("startinsert")
-end, { desc = "Continuar chat anterior Antigravity (agy -c)" })
-
--- ==========================================
--- MEJORAS PARA LA TERMINAL DE NEOVIM
--- ==========================================
--- Salir del modo insertar de la terminal al modo normal presionando Esc dos veces rápidas
 vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Salir al modo normal (Terminal)" })
 
 -- ==========================================
--- ATAJOS PARA ABRIR LAZYDOCKER
+-- HERRAMIENTAS DE IA (<leader>a)
 -- ==========================================
--- Abre lazydocker en una terminal flotante usando la utilidad nativa de LazyVim (Snacks)
-vim.keymap.set("n", "<leader>ld", function()
-  require("snacks").terminal("lazydocker")
+vim.keymap.set("n", "<leader>ag", function()
+  terminal.open_antigravity()
+end, { desc = "Abrir Antigravity (Gemini)" })
+
+vim.keymap.set("n", "<leader>aG", function()
+  terminal.open_antigravity({ continue = true })
+end, { desc = "Continuar chat anterior Antigravity (agy -c)" })
+
+vim.keymap.set("n", "<leader>a1", function()
+  terminal.open_ollama("qwen3.5:4b")
+end, { desc = "Abrir Ollama (qwen3.5:4b)" })
+
+vim.keymap.set("n", "<leader>a2", function()
+  terminal.open_ollama("qwen3.5:9b")
+end, { desc = "Abrir Ollama (qwen3.5:9b)" })
+
+vim.keymap.set("n", "<leader>a3", function()
+  terminal.open_ollama("qwen3:1.7b")
+end, { desc = "Abrir Ollama (qwen3:1.7b)" })
+
+-- ==========================================
+-- OPEN / TUIs (<leader>o) y GIT WORKTREES
+-- ==========================================
+vim.keymap.set("n", "<leader>od", function()
+  terminal.open_float("lazydocker")
 end, { desc = "Lazydocker (Flotante)" })
 
--- Si prefieres el estilo de división vertical (como tus comandos de Ollama y agy):
-vim.keymap.set("n", "<leader>lD", function()
-  vim.cmd("vsplit")
-  vim.cmd("term lazydocker")
-  vim.cmd("startinsert")
+vim.keymap.set("n", "<leader>oD", function()
+  terminal.open_vsplit("lazydocker")
 end, { desc = "Lazydocker (Vertical)" })
 
--- ==========================================
--- ATAJOS PARA ABRIR LAZYSQL
--- ==========================================
--- Abre lazysql en una terminal flotante usando la utilidad nativa de LazyVim (Snacks)
-vim.keymap.set("n", "<leader>ls", function()
-  require("snacks").terminal("lazysql")
+vim.keymap.set("n", "<leader>os", function()
+  terminal.open_float("lazysql")
 end, { desc = "Lazysql (Flotante)" })
 
--- Si prefieres el estilo de división vertical:
-vim.keymap.set("n", "<leader>lS", function()
-  vim.cmd("vsplit")
-  vim.cmd("term lazysql")
-  vim.cmd("startinsert")
+vim.keymap.set("n", "<leader>oS", function()
+  terminal.open_vsplit("lazysql")
 end, { desc = "Lazysql (Vertical)" })
 
--- ==========================================
--- ATAJOS PARA ABRIR LAZYWORKTREE
--- ==========================================
--- Función para abrir lazyworktree:
--- Si seleccionas un worktree con <Enter>, al salir Neovim cambia el directorio (cd) automáticamente al nuevo worktree.
-local function open_lazyworktree(opts)
-  opts = opts or {}
-  local temp_file = vim.fn.tempname()
-  local cmd = { "lazyworktree", "--output-selection", temp_file }
-
-  local function on_exit()
-    if vim.fn.filereadable(temp_file) == 1 then
-      local lines = vim.fn.readfile(temp_file)
-      vim.fn.delete(temp_file)
-      if #lines > 0 and lines[1] ~= "" then
-        local target_dir = vim.trim(lines[1])
-        if vim.fn.isdirectory(target_dir) == 1 then
-          vim.cmd("cd " .. vim.fn.fnameescape(target_dir))
-          vim.notify("Cambiado al worktree: " .. target_dir, vim.log.levels.INFO, { title = "LazyWorktree" })
-        end
-      end
-    end
-  end
-
-  if opts.split then
-    vim.cmd("vsplit")
-    vim.cmd("term " .. table.concat(cmd, " "))
-    vim.cmd("startinsert")
-    local buf = vim.api.nvim_get_current_buf()
-    vim.api.nvim_create_autocmd("TermClose", {
-      buffer = buf,
-      once = true,
-      callback = function()
-        on_exit()
-      end,
-    })
-  else
-    require("snacks").terminal(cmd, {
-      win = {
-        on_close = on_exit,
-      },
-    })
-  end
-end
-
--- Abre lazyworktree en terminal flotante (<leader>lw)
-vim.keymap.set("n", "<leader>lw", function()
-  open_lazyworktree()
+vim.keymap.set("n", "<leader>ow", function()
+  terminal.open_lazyworktree()
 end, { desc = "Lazyworktree (Flotante)" })
 
--- Atajo en grupo Git (<leader>gw)
-vim.keymap.set("n", "<leader>gw", function()
-  open_lazyworktree()
-end, { desc = "Git Worktrees (Lazyworktree)" })
-
--- Abre lazyworktree en división vertical (<leader>lW)
-vim.keymap.set("n", "<leader>lW", function()
-  open_lazyworktree({ split = true })
+vim.keymap.set("n", "<leader>oW", function()
+  terminal.open_lazyworktree({ split = true })
 end, { desc = "Lazyworktree (Vertical)" })
 
+vim.keymap.set("n", "<leader>gw", function()
+  terminal.open_lazyworktree()
+end, { desc = "Git Worktrees (Lazyworktree)" })
+
+-- ==========================================
+-- VISTA PREVIA DE MARKDOWN (<leader>M)
+-- ==========================================
+vim.keymap.set("n", "<leader>Mv", function()
+  markdown_preview.toggle()
+end, { desc = "Vista previa Markdown + Imágenes (glow + chafa)" })
+
+vim.keymap.set("n", "<leader>Mg", function()
+  markdown_preview.open_glow_tui()
+end, { desc = "Explorador interactivo Glow (TUI)" })
+
+-- ==========================================
+-- EJECUTOR DE CÓDIGO EN VENTANA FLOTANTE (<leader>c)
+-- ==========================================
+vim.keymap.set("n", "<leader>cr", function()
+  runner.run()
+end, { desc = "Compilar y ejecutar código (Flotante)" })
+
+vim.keymap.set("n", "<leader>cE", function()
+  runner.run({ with_args = true })
+end, { desc = "Compilar y ejecutar con argumentos (Flotante)" })
+
+runner.setup_lsp_keymaps()
