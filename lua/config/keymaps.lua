@@ -87,4 +87,12 @@ vim.keymap.set("n", "<leader>cE", function()
   runner.run({ with_args = true })
 end, { desc = "Compilar y ejecutar con argumentos (Flotante)" })
 
+vim.keymap.set("n", "<leader>cp", function()
+  runner.run_project()
+end, { desc = "Compilar y ejecutar proyecto (Flotante)" })
+
+vim.keymap.set("n", "<leader>cP", function()
+  runner.run_project({ with_args = true })
+end, { desc = "Compilar y ejecutar proyecto con argumentos (Flotante)" })
+
 runner.setup_lsp_keymaps()

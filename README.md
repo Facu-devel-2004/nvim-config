@@ -17,7 +17,7 @@ Para mantener esta portada limpia en GitHub, cada área tiene su propio sub-READ
 | [Índice y convenciones (`docs/README.md`)](docs/README.md) | Mapa de documentación y guía para agregar nuevas configs |
 | [Base, opciones y Extras](docs/base-y-extras.md) | Cadena de arranque, 20 LazyVim Extras en `lazyvim.json`, diffs de `options.lua` y `autocmds.lua` |
 | [Ecosistema de IA (`<leader>a`)](docs/ia.md) | Ollama desacoplado fuera del PTY, auto-selector en CodeCompanion y Antigravity CLI (`agy`) |
-| [Code Runner multi-lenguaje (`<leader>c`)](docs/code-runner.md) | Ejecutor flotante (`cpp`, `c`, `python`, `rust`, `javascript`, `sh`), limpieza y convivencia con LSP |
+| [Code Runner multi-lenguaje (`<leader>c`)](docs/code-runner.md) | Ejecutor flotante para archivos (`cpp`, `c`, `python`, `rust`, `java`, `asm`, `js`, `sh`) y proyectos (`<leader>cp`) |
 | [Sistema dual de Markdown (`<leader>M`)](docs/markdown.md) | Renderizado en vivo (`render-markdown.nvim`) + preview flotante con `glow` y `chafa` |
 | [TUIs y terminal (`<leader>o`)](docs/tuis-y-terminal.md) | Helpers `vsplit`/`float`, Lazydocker, Lazysql y cambio de cwd con Lazyworktree |
 | [Editor, Telescope y atajos](docs/editor-y-atajos.md) | Telescope, Aerial, Todo-comments, Yanky, Which-key y resolución de colisiones con LazyVim |
@@ -53,7 +53,7 @@ Para mantener esta portada limpia en GitHub, cada área tiene su propio sub-READ
     │
     ├── util/
     │   ├── terminal.lua          # Helpers vsplit/float + Ollama desacoplado, agy, lazydocker, lazysql y lazyworktree
-    │   ├── runner.lua            # Code Runner flotante multi-lenguaje + protección de <leader>cr frente a LSP
+    │   ├── runner.lua            # Code Runner flotante (archivos sueltos + detección de proyectos) y convivencia LSP
     │   └── markdown_preview.lua  # Vista previa flotante de Markdown e imágenes con glow + chafa
     │
     └── plugins/
@@ -127,7 +127,9 @@ Al pedirle una nueva integración a `agy` (o hacerla manualmente), seguí las re
 | Atajo | Modo | Acción |
 | :--- | :--- | :--- |
 | `<leader>cr` | Normal | Compilar (si aplica) y ejecutar archivo actual en ventana flotante |
-| `<leader>cE` | Normal | Compilar y ejecutar pidiendo argumentos por línea de comandos |
+| `<leader>cE` | Normal | Compilar y ejecutar archivo actual pidiendo argumentos |
+| `<leader>cp` | Normal | Detectar proyecto y compilar/ejecutar desde su raíz en ventana flotante |
+| `<leader>cP` | Normal | Detectar proyecto y compilar/ejecutar pidiendo argumentos |
 | `<leader>cN` | Normal | Renombrar símbolo (LSP Rename) en buffers con runner configurado |
 
 #### Telescope, Yanky y Terminal
@@ -153,5 +155,5 @@ Al pedirle una nueva integración a `agy` (o hacerla manualmente), seguí las re
 - **IA local / CLI:** `ollama`, `agy` (Antigravity CLI)
 - **TUIs:** `lazydocker`, `lazysql`, `lazyworktree`
 - **Vista previa Markdown:** `glow`, `chafa`, script `glow-chafa` en `~/.local/bin/`
-- **Code Runner:** compiladores/intérpretes según lenguaje (`g++`, `gcc`, `python3`, `rustc`, `node`, `bash`)
+- **Code Runner:** compiladores/intérpretes y herramientas según lenguaje/proyecto (`g++`, `gcc`, `python3`, `rustc`, `cargo`, `javac`, `java`, `mvn`, `as`, `ld`, `cmake`, `make`, `node`, `bash`)
 - **Telescope FZF:** `make` (y toolchain C para compilar `telescope-fzf-native.nvim`)
