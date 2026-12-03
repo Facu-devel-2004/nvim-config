@@ -146,4 +146,10 @@ return {
       },
     },
   },
+  {
+    "kristijanhusak/vim-dadbod-ui",
+    keys = {
+      { "<leader>D", false },
+    },
+  },
 }

@@ -96,3 +96,9 @@ vim.keymap.set("n", "<leader>cP", function()
 end, { desc = "Compilar y ejecutar proyecto con argumentos (Flotante)" })
 
 runner.setup_lsp_keymaps()
+
+-- ==========================================
+-- ATAJOS LIBERADOS DE LAZYVIM
+-- ==========================================
+pcall(vim.keymap.del, "n", "<leader>wd")
+pcall(vim.keymap.del, "n", "<leader>wm")
